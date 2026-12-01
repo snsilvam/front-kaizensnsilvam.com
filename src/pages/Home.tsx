@@ -15,6 +15,7 @@ import { Loading } from '../components/Loading';
 import { PageHeader } from '../components/PageHeader';
 import { PendingList } from '../components/PendingList';
 import { PaidPaymentsSection } from '../components/PaidPaymentsSection';
+import { PlanWeek } from '../components/PlanWeek';
 import { ConfirmDeleteDialog } from '../components/ConfirmDeleteDialog';
 import { ConfirmPaymentDialog } from '../components/ConfirmPaymentDialog';
 import { useDashboard } from '../hooks/useDashboard';
@@ -113,6 +114,11 @@ export function Home() {
       <section className="grid gap-4 lg:grid-cols-3" aria-label="Tu resumen de hoy">
         <SpendTodayCard data={data} />
         <NextIncomeCard data={data} />
+      </section>
+
+      {/* La pregunta 3 en el tiempo: cómo cerraron tus últimos días. */}
+      <section className="mt-4" aria-label="Tu racha en verde">
+        <PlanWeek data={data} />
       </section>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3 lg:items-start">

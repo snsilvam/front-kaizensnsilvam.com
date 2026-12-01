@@ -19,6 +19,13 @@ interface BackendDashboard {
     dueDate: string;
   }>;
   pendingPaymentsCount: number;
+  /** Spec 006. Opcionales: un backend anterior no los manda. */
+  closedDays?: Array<{
+    date: string;
+    planStatus: PlanStatus;
+    availableAfterCommitments: number;
+  }> | null;
+  onTrackStreak?: number;
 }
 
 export function getDashboard(): Promise<Dashboard> {
@@ -45,5 +52,7 @@ export function getDashboard(): Promise<Dashboard> {
       amount: payment.amount,
       dueDate: payment.dueDate,
     })),
+    closedDays: backend.closedDays ?? [],
+    onTrackStreak: backend.onTrackStreak ?? 0,
   }));
 }
