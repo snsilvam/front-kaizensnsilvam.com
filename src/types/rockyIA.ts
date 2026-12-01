@@ -13,4 +13,6 @@ export interface RockyMessage {
 /** Respuesta de POST /rocky-ia/messages. */
 export interface RockyReply {
   reply: string;
+  /** Mensajes que le quedan hoy a la persona (de 20, dia de Bogota). */
+  remainingToday: number;
 }

@@ -146,7 +146,7 @@ export function SelectApp() {
             eyebrow="Chat"
             title="Rocky IA"
             tagline="Escríbele lo que quieras."
-            features={['Un chat general, solo para ti', 'Pronto responderá con inteligencia artificial']}
+            features={['Un chat general, solo para ti', 'Responde con inteligencia artificial']}
             cta="Hablar con Rocky"
             badge={premium ? undefined : 'Premium'}
             badgeIcon={Crown}

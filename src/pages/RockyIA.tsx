@@ -15,18 +15,20 @@ import type { RockyMessage } from '../types/rockyIA';
 const UNAVAILABLE = 'Rocky no responde ahora. Intenta de nuevo en un momento.';
 const NOT_PREMIUM = 'Rocky IA es solo para usuarios premium. Si acabas de recibir el acceso, recarga la página.';
 const INVALID = 'Ese mensaje no se pudo enviar. Revisa que no esté vacío ni sea demasiado largo.';
+const DAILY_LIMIT = 'Ya usaste tus mensajes de hoy con Rocky. Vuelve mañana.';
 
 /** Traduce el error del backend a un mensaje para la persona. */
 function messageOf(error: unknown): string {
   if (error instanceof ApiError && error.status === 403) return NOT_PREMIUM;
   if (error instanceof ApiError && error.status === 400) return INVALID;
+  if (error instanceof ApiError && error.status === 429) return DAILY_LIMIT;
   return UNAVAILABLE;
 }
 
 /**
  * Rocky IA: un chat general y nada más, solo para usuarios premium. El
- * backend responde POST /rocky-ia/messages (hoy con un texto fijo; luego con
- * un agente LLM) y vuelve a revisar el plan en cada mensaje.
+ * backend responde POST /rocky-ia/messages con un agente LLM (Gemini), vuelve
+ * a revisar el plan en cada mensaje y limita los mensajes por día.
  *
  * Ocupa la pantalla como cualquier chat: header arriba, los mensajes con su
  * propio scroll y el campo de texto siempre abajo. La conversación vive solo
@@ -40,6 +42,8 @@ export function RockyIA() {
   const [draft, setDraft] = useState('');
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState('');
+  // null hasta la primera respuesta: el backend es quien lleva la cuenta.
+  const [remaining, setRemaining] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -60,8 +64,9 @@ export function RockyIA() {
     inputRef.current?.focus();
 
     try {
-      const reply = await sendRockyMessage(conversation);
-      setMessages([...conversation, { role: 'assistant', text: reply }]);
+      const result = await sendRockyMessage(conversation);
+      setMessages([...conversation, { role: 'assistant', text: result.reply }]);
+      setRemaining(result.remainingToday);
     } catch (err) {
       // El mensaje vuelve al campo para reintentarlo.
       setMessages(messages);
@@ -144,7 +149,7 @@ export function RockyIA() {
                 {name ? `Hola, ${name}.` : 'Hola.'} Soy Rocky.
               </p>
               <p className="mt-2 max-w-sm text-pretty text-muted-foreground">
-                Escríbeme lo que quieras. Pronto responderé con inteligencia artificial; por ahora estoy en construcción.
+                Pregúntame lo que quieras: ideas, dudas, un plan para tu día. Todavía no veo tus datos de Kaizen.
               </p>
             </div>
           ) : (
@@ -220,6 +225,12 @@ export function RockyIA() {
                 <SendHorizontal aria-hidden="true" />
               </Button>
             </form>
+
+            {remaining !== null && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                {remaining === 1 ? 'Te queda 1 mensaje hoy' : `Te quedan ${remaining} mensajes hoy`}
+              </p>
+            )}
           </div>
         </footer>
       )}
