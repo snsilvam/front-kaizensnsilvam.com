@@ -12,6 +12,7 @@ import { WinterArc } from './pages/WinterArc';
 import { WinterArcSetup } from './pages/WinterArcSetup';
 import { WinterArcNewHabit } from './pages/WinterArcNewHabit';
 import { WinterArcGate } from './components/WinterArcGate';
+import { RockyIA } from './pages/RockyIA';
 import { SelectApp } from './pages/SelectApp';
 import { CHOOSER_PATH, PATH_HOME } from './lib/paths';
 
@@ -23,6 +24,7 @@ export default function App() {
   if (currentPath === '/winter-arc') return <WinterArcGate><WinterArc /></WinterArcGate>;
   if (currentPath === '/winter-arc/setup') return <WinterArcGate><WinterArcSetup /></WinterArcGate>;
   if (currentPath === '/winter-arc/nuevo-habito') return <WinterArcGate><WinterArcNewHabit /></WinterArcGate>;
+  if (currentPath === PATH_HOME['rocky-ia']) return <RockyIA />;
 
   const page = layoutPage(currentPath);
   // Una ruta desconocida cae en el indice de la app: el selector de caminos.

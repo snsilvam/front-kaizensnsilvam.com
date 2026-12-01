@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import KaizenLogo from './KaizenLogo';
 import { Skeleton } from './ui/skeleton';
 import { cn } from '../lib/utils';
@@ -78,6 +79,14 @@ export function PathSplash({ path, action = 'Cargando', className }: PathSplashP
             侍
           </span>
         )}
+        {path === 'rocky-ia' && (
+          <span
+            aria-hidden="true"
+            className="grid size-18 animate-pulse place-items-center rounded-full bg-[#fbbf24] text-[#1c1917] shadow-lg shadow-[#fbbf24]/40"
+          >
+            <Sparkles className="size-8" />
+          </span>
+        )}
         <p className={cn('text-sm font-medium tracking-wide', SPLASH_TEXT_CLASS[path])}>{SPLASH_NAME[path]}</p>
       </div>
     </div>
@@ -88,16 +97,19 @@ const SPLASH_NAME: Record<PathId, string> = {
   finanzas: 'Kaizen',
   habitos: 'Kaizen Habits',
   'winter-arc': 'Winter Arc',
+  'rocky-ia': 'Rocky IA',
 };
 
 const SPLASH_CLASS: Record<PathId, string> = {
   finanzas: 'bg-background',
   habitos: 'sumi-band sumi-seigaiha',
   'winter-arc': 'bg-[#0b1624] bg-[radial-gradient(120%_90%_at_50%_0%,rgba(124,196,232,0.28)_0%,rgba(124,196,232,0)_60%)]',
+  'rocky-ia': 'bg-[#1c1917] bg-[radial-gradient(120%_90%_at_50%_0%,rgba(251,191,36,0.22)_0%,rgba(251,191,36,0)_60%)]',
 };
 
 const SPLASH_TEXT_CLASS: Record<PathId, string> = {
   finanzas: 'text-muted-foreground',
   habitos: 'tracking-[0.22em] text-[#f4efe4]/70 uppercase',
   'winter-arc': 'tracking-[0.22em] text-[#eef7fc]/70 uppercase',
+  'rocky-ia': 'tracking-[0.22em] text-[#fafaf9]/70 uppercase',
 };

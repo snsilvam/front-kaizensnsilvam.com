@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, CalendarClock, Compass, LogOut } from 'lucide-react';
+import { ArrowRight, CalendarClock, Compass, Crown, LogOut, type LucideIcon } from 'lucide-react';
+import { isPremium } from '../auth/AuthContext';
 import { useAuth } from '../auth/useAuth';
 import KaizenLogo from '../components/KaizenLogo';
 import { PathSplash } from '../components/Loading';
@@ -30,6 +31,7 @@ export function SelectApp() {
   const [entering, setEntering] = useState<PathId | null>(null);
   const timer = useRef<number | null>(null);
   const winterArcOpen = isWinterArcOpen();
+  const premium = isPremium(user);
 
   useEffect(() => {
     return () => {
@@ -102,7 +104,7 @@ export function SelectApp() {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-4">
           <PathCard
             path="finanzas"
             eyebrow="Finanzas"
@@ -138,6 +140,19 @@ export function SelectApp() {
           >
             <Snowfall count={10} />
           </PathCard>
+
+          <PathCard
+            path="rocky-ia"
+            eyebrow="Chat"
+            title="Rocky IA"
+            tagline="Escríbele lo que quieras."
+            features={['Un chat general, solo para ti', 'Pronto responderá con inteligencia artificial']}
+            cta="Hablar con Rocky"
+            badge={premium ? undefined : 'Premium'}
+            badgeIcon={Crown}
+            disabled={entering !== null}
+            onEnter={enter}
+          />
         </div>
       </main>
 
@@ -157,8 +172,10 @@ interface PathCardProps {
   /** Lo que se puede hacer dentro, en dos lineas cortas. */
   features: string[];
   cta: string;
-  /** Aviso en la esquina, p. ej. que todavia no abre. */
+  /** Aviso en la esquina, p. ej. que todavia no abre o que es premium. */
   badge?: string;
+  /** Icono del aviso; por defecto, el calendario. */
+  badgeIcon?: LucideIcon;
   disabled: boolean;
   onEnter: (path: PathId) => void;
   /** Decoracion de fondo, detras del contenido. */
@@ -169,7 +186,19 @@ interface PathCardProps {
  * Tarjeta de un camino con su piel completa. Toda la tarjeta es el boton; la
  * pastilla de abajo solo lo hace evidente.
  */
-function PathCard({ path, eyebrow, title, tagline, features, cta, badge, disabled, onEnter, children }: PathCardProps) {
+function PathCard({
+  path,
+  eyebrow,
+  title,
+  tagline,
+  features,
+  cta,
+  badge,
+  badgeIcon: BadgeIcon = CalendarClock,
+  disabled,
+  onEnter,
+  children,
+}: PathCardProps) {
   const theme = CARD_THEME[path];
 
   return (
@@ -188,7 +217,7 @@ function PathCard({ path, eyebrow, title, tagline, features, cta, badge, disable
         <PathMark path={path} size="lg" />
         {badge && (
           <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold', theme.badge)}>
-            <CalendarClock aria-hidden="true" className="size-3.5" />
+            <BadgeIcon aria-hidden="true" className="size-3.5" />
             {badge}
           </span>
         )}
@@ -265,6 +294,16 @@ const CARD_THEME: Record<PathId, CardTheme> = {
     dot: 'bg-[#7cc4e8]',
     cta: 'bg-[#cfe8f5] text-[#0b1624]',
     badge: 'border border-[#7cc4e8]/40 bg-[#7cc4e8]/10 text-[#7cc4e8]',
+  },
+  // Roca y chispa: grafito con el brillo ambar de la IA, como su header.
+  'rocky-ia': {
+    card: 'bg-[#1c1917] bg-[radial-gradient(120%_120%_at_100%_0%,rgba(251,191,36,0.24)_0%,rgba(251,191,36,0)_60%)] ring-[#fbbf24]/25 hover:ring-[#fbbf24]/60 focus-visible:ring-[#fbbf24]/60',
+    eyebrow: 'text-[#fbbf24]',
+    title: 'text-[#fafaf9]',
+    body: 'text-[#fafaf9]/70',
+    dot: 'bg-[#fbbf24]',
+    cta: 'bg-[#fbbf24] text-[#1c1917]',
+    badge: 'bg-[#fbbf24]/15 text-[#fbbf24]',
   },
 };
 

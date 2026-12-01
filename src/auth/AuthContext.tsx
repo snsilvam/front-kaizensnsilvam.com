@@ -10,6 +10,18 @@ export interface AuthUser {
   displayName: string | null;
   /** Solo el login con Google la entrega; con correo y contraseña es null. */
   photoURL: string | null;
+  /**
+   * Plan de la cuenta, del custom claim `plan` del token (solo lo asigna el
+   * backend). null = sin plan. El backend lo vuelve a revisar en cada peticion.
+   */
+  plan: string | null;
+}
+
+/** El plan que abre Rocky IA. */
+export const PLAN_PREMIUM = 'premium';
+
+export function isPremium(user: AuthUser | null): boolean {
+  return user?.plan === PLAN_PREMIUM;
 }
 
 export interface AuthState {

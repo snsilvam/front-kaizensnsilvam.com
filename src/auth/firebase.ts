@@ -41,7 +41,41 @@ export const MIN_PASSWORD_LENGTH = 6;
  * Devuelve la funcion para dejar de escuchar.
  */
 export function watchAuth(onChange: (user: AuthUser | null) => void): () => void {
-  return onAuthStateChanged(auth, (user) => onChange(user ? toAuthUser(user) : null));
+  // Leer el plan es asincrono: si la sesion cambia mientras tanto (p. ej. un
+  // logout), la respuesta vieja se descarta para no revivir al usuario anterior.
+  let latest = 0;
+
+  return onAuthStateChanged(auth, (user) => {
+    const call = ++latest;
+    if (!user) {
+      onChange(null);
+      return;
+    }
+    void planOf(user).then((plan) => {
+      if (call === latest) onChange(toAuthUser(user, plan));
+    });
+  });
+}
+
+/**
+ * Plan del usuario: el custom claim `plan` del ID token, que solo asigna el
+ * backend (cmd/set-plan). Se renueva el token para ver un plan recien asignado
+ * con solo recargar; sin red se usa el token guardado, y si tampoco hay, sin plan.
+ */
+async function planOf(user: User): Promise<string | null> {
+  try {
+    return planClaim((await user.getIdTokenResult(true)).claims);
+  } catch {
+    try {
+      return planClaim((await user.getIdTokenResult()).claims);
+    } catch {
+      return null;
+    }
+  }
+}
+
+function planClaim(claims: Record<string, unknown>): string | null {
+  return typeof claims.plan === 'string' ? claims.plan : null;
 }
 
 export function signInWithGoogle(): Promise<void> {
@@ -68,7 +102,8 @@ export async function registerWithEmail(
   const name = displayName.trim();
   if (name) await updateProfile(credential.user, { displayName: name });
 
-  return toAuthUser(credential.user);
+  // Una cuenta recien creada nunca tiene plan.
+  return toAuthUser(credential.user, null);
 }
 
 /** Envia el correo con el enlace para restablecer la contraseña. */
@@ -96,8 +131,8 @@ export function refreshIdToken(): Promise<string | null> {
   return auth.currentUser?.getIdToken(true) ?? Promise.resolve(null);
 }
 
-function toAuthUser(user: User): AuthUser {
-  return { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL };
+function toAuthUser(user: User, plan: string | null): AuthUser {
+  return { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL, plan };
 }
 
 const ERROR_MESSAGES: Record<string, string> = {

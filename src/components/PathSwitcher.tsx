@@ -1,5 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
-import { Check, ChevronDown, Compass, LayoutGrid, WalletCards } from 'lucide-react';
+import { Check, ChevronDown, Compass, Crown, LayoutGrid, Sparkles, WalletCards } from 'lucide-react';
+import { isPremium } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 import { buttonVariants } from './ui/button';
 import { cn } from '../lib/utils';
 import { CHOOSER_PATH, PATH_HOME, type PathId } from '../lib/paths';
@@ -8,9 +10,9 @@ import { isWinterArcOpen, WINTER_ARC_OPENS_ON } from '../lib/winterArcOpening';
 
 /**
  * El sello de cada camino: billetera en verde bosque, el ideograma 道 sobre el
- * disco rojo del dojo y el samurái 侍 sobre hielo. Se repite en el selector de
- * caminos, en el menu del header y en la cortina de entrada, para que cada
- * camino se reconozca de un vistazo.
+ * disco rojo del dojo, el samurái 侍 sobre hielo y la chispa de Rocky IA sobre
+ * ámbar. Se repite en el selector de caminos, en el menu del header y en la
+ * cortina de entrada, para que cada camino se reconozca de un vistazo.
  */
 export function PathMark({ path, size = 'sm' }: { path: PathId; size?: 'sm' | 'lg' }) {
   const large = size === 'lg';
@@ -35,6 +37,7 @@ export function PathMark({ path, size = 'sm' }: { path: PathId; size?: 'sm' | 'l
           侍
         </span>
       )}
+      {path === 'rocky-ia' && <Sparkles className={large ? 'size-6' : 'size-4'} />}
     </span>
   );
 }
@@ -43,13 +46,14 @@ const MARK_CLASS: Record<PathId, string> = {
   finanzas: 'bg-hero-accent text-hero shadow-hero/30',
   habitos: 'bg-[#c8362d] text-[#f4efe4] shadow-[#c8362d]/30',
   'winter-arc': 'bg-[#cfe8f5] text-[#0b1624] shadow-[#7cc4e8]/30',
+  'rocky-ia': 'bg-[#fbbf24] text-[#1c1917] shadow-[#fbbf24]/30',
 };
 
 interface PathSwitcherProps {
   /** Camino en el que esta el usuario. */
   current: PathId;
-  /** Piel del boton, la del header donde vive: claro, tinta sumi o noche polar. */
-  tone?: 'light' | 'sumi' | 'polar';
+  /** Piel del boton, la del header donde vive: claro, tinta sumi, noche polar o roca. */
+  tone?: 'light' | 'sumi' | 'polar' | 'roca';
 }
 
 /**
@@ -59,6 +63,7 @@ interface PathSwitcherProps {
  */
 export function PathSwitcher({ current, tone = 'light' }: PathSwitcherProps) {
   const winterArcOpen = isWinterArcOpen();
+  const premium = isPremium(useAuth().user);
 
   return (
     <Menu.Root>
@@ -108,6 +113,12 @@ export function PathSwitcher({ current, tone = 'light' }: PathSwitcherProps) {
                       Abre el {formatDayMonth(WINTER_ARC_OPENS_ON)}
                     </span>
                   )}
+                  {!here && id === 'rocky-ia' && !premium && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#fbbf24] px-2 py-0.5 text-[0.65rem] font-semibold text-[#1c1917]">
+                      <Crown aria-hidden="true" className="size-3" />
+                      Premium
+                    </span>
+                  )}
                 </Menu.LinkItem>
               );
             })}
@@ -134,10 +145,12 @@ const PATHS: { id: PathId; label: string; hint: string }[] = [
   { id: 'finanzas', label: 'Finanzas', hint: 'Cuánto puedes gastar hoy' },
   { id: 'habitos', label: 'Hábitos', hint: 'Un día más, una repetición más' },
   { id: 'winter-arc', label: 'Winter Arc', hint: 'Forja al samurái en 90 días' },
+  { id: 'rocky-ia', label: 'Rocky IA', hint: 'Tu chat con Rocky' },
 ];
 
 const TRIGGER_CLASS: Record<NonNullable<PathSwitcherProps['tone']>, string> = {
   light: 'text-muted-foreground data-popup-open:bg-muted data-popup-open:text-foreground',
   sumi: 'border-[#c9a227]/40 bg-[#f4efe4]/5 text-[#f4efe4]/85 hover:border-[#c9a227]/70 hover:bg-[#f4efe4]/10 hover:text-[#f4efe4] data-popup-open:border-[#c9a227]/70 data-popup-open:bg-[#f4efe4]/10',
   polar: 'border-[#7cc4e8]/40 bg-[#eef7fc]/5 text-[#eef7fc]/85 hover:border-[#7cc4e8]/70 hover:bg-[#eef7fc]/10 hover:text-[#eef7fc] data-popup-open:border-[#7cc4e8]/70 data-popup-open:bg-[#eef7fc]/10',
+  roca: 'border-[#fbbf24]/40 bg-[#fafaf9]/5 text-[#fafaf9]/85 hover:border-[#fbbf24]/70 hover:bg-[#fafaf9]/10 hover:text-[#fafaf9] data-popup-open:border-[#fbbf24]/70 data-popup-open:bg-[#fafaf9]/10',
 };
