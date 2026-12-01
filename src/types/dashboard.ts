@@ -24,6 +24,19 @@ export interface PendingItem {
   dueDate?: string;
 }
 
+/**
+ * Como termino un dia de Finanzas. Lo guarda cada noche el cierre del backend
+ * y no cambia nunca (spec 006).
+ */
+export interface ClosedDay {
+  /** Dia de Bogota que se cerro, "YYYY-MM-DD". Es un dia calendario: no pasarlo por `new Date`. */
+  date: string;
+  /** on_track = en verde (le alcanzaba para todos sus pendientes). */
+  planStatus: PlanStatus;
+  /** Lo que le quedaba libre si pagaba todo lo pendiente al cerrar ese dia. */
+  availableAfterCommitments: number;
+}
+
 export interface Dashboard {
   /** Dinero disponible hoy. */
   availableMoney: number;
@@ -35,4 +48,8 @@ export interface Dashboard {
   nextIncome: NextIncome | null;
   planStatus: PlanStatus;
   pending: PendingItem[];
+  /** Ultimos cierres (hasta 7), del mas antiguo al mas reciente. Hoy no esta. */
+  closedDays: ClosedDay[];
+  /** Cierres en verde seguidos hasta el ultimo cierre; 0 sin cierres. */
+  onTrackStreak: number;
 }
